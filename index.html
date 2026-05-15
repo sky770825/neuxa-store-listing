@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>店家登錄平台 — Store Listing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ===== CSS Reset & Custom Properties ===== */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --color-primary: #2d5016;
+            --color-primary-hover: #244010;
+            --color-primary-light: #3d6b1e;
+            --color-on-primary: #ffffff;
+
+            --color-canvas: #f8f9f4;
+            --color-surface: #ffffff;
+            --color-surface-alt: #f4f6f0;
+
+            --color-ink: #1a1a1a;
+            --color-ink-secondary: #4a4a4a;
+            --color-muted: #888888;
+
+            --color-hairline: #e0e4d9;
+            --color-border: #c8cfc0;
+
+            --color-success: #2d5016;
+            --color-danger: #c0392b;
+            --color-star: #f59e0b;
+
+            --shadow-sm: 0 1px 4px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+            --shadow-lg: 0 8px 32px rgba(0,0,0,0.10);
+            --shadow-hover: 0 8px 24px rgba(45,80,22,0.15);
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --radius-full: 9999px;
+
+            --font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+
+            --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--color-canvas);
+            color: var(--color-ink);
+            line-height: 1.6;
+            font-size: 15px;
+            font-weight: 400;
+            min-height: 100vh;
+        }
+
+        /* ===== Header ===== */
+        .header {
+            background: var(--color-primary);
+            color: var(--color-on-primary);
+            padding: 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-md);
+        }
+
+        .header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .header-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .header-logo .icon {
+            width: 38px; height: 38px;
+            background: #fff;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+        }
+
+        .header-search {
+            flex: 1;
+            min-width: 240px;
+            max-width: 480px;
+            position: relative;
+        }
+
+        .header-search input {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            border: none;
+            border-radius: var(--radius-full);
+            font-size: 0.95rem;
+            font-family: inherit;
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .header-search input::placeholder { color: rgba(255,255,255,0.55); }
+        .header-search input:focus { background: rgba(255,255,255,0.25); box-shadow: 0 0 0 3px rgba(255,255,255,0.1); }
+
+        .header-search .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.1rem;
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* ===== Buttons ===== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: var(--radius-full);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            text-decoration: none;
+            white-space: nowrap;
+            letter-spacing: 0.01em;
+        }
+
+        .btn-primary {
+            background: #fff;
+            color: var(--color-primary);
+            font-weight: 600;
+        }
+        .btn-primary:hover { background: #e8ede0; transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+
+        .btn-outline {
+            background: transparent;
+            color: #fff;
+            border: 1.5px solid rgba(255,255,255,0.4);
+        }
+        .btn-outline:hover { border-color: #fff; background: rgba(255,255,255,0.1); }
+
+        .btn-sm { padding: 7px 14px; font-size: 0.82rem; border-radius: var(--radius-sm); }
+
+        .btn-accent {
+            background: var(--color-star);
+            color: #fff;
+            font-weight: 500;
+        }
+        .btn-accent:hover { background: #d4952c; transform: translateY(-1px); }
+
+        .btn-danger {
+            background: #fff;
+            color: var(--color-danger);
+            border: 1.5px solid var(--color-danger);
+            font-weight: 500;
+        }
+        .btn-danger:hover { background: #fef2f2; }
+
+        .btn-success {
+            background: var(--color-primary);
+            color: var(--color-on-primary);
+            font-weight: 600;
+        }
+        .btn-success:hover { background: var(--color-primary-light); transform: translateY(-1px); }
+
+        .btn-block { display: flex; width: 100%; justify-content: center; }
+
+        /* Outlined green buttons for cards */
+        .btn-card-outline {
+            background: transparent;
+            color: var(--color-primary);
+            border: 1.5px solid var(--color-primary);
+        }
+        .btn-card-outline:hover {
+            background: var(--color-surface-alt);
+            border-color: var(--color-primary-light);
+        }
+
+        /* ===== Filter Bar ===== */
+        .filter-bar {
+            background: var(--color-surface);
+            border-bottom: 1px solid var(--color-hairline);
+            padding: 14px 24px;
+            position: sticky;
+            top: 70px;
+            z-index: 99;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+        }
+
+        .filter-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            gap: 10px;
+            flex-wrap: nowrap;
+            align-items: center;
+        }
+
+        .filter-chip {
+            padding: 9px 20px;
+            border: 1.5px solid var(--color-hairline);
+            border-radius: var(--radius-full);
+            background: var(--color-surface);
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-family: inherit;
+            font-weight: 500;
+            transition: var(--transition);
+            white-space: nowrap;
+            flex-shrink: 0;
+            color: var(--color-ink-secondary);
+            letter-spacing: 0.01em;
+        }
+
+        .filter-chip:hover {
+            border-color: var(--color-primary-light);
+            color: var(--color-primary);
+            background: var(--color-surface-alt);
+        }
+        .filter-chip.active {
+            background: var(--color-primary);
+            color: var(--color-on-primary);
+            border-color: var(--color-primary);
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(45,80,22,0.2);
+        }
+
+        .filter-chip .count {
+            background: rgba(0,0,0,0.08);
+            border-radius: var(--radius-full);
+            padding: 2px 8px;
+            margin-left: 5px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .filter-chip.active .count { background: rgba(255,255,255,0.25); }
+
+        /* ===== Main Layout ===== */
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 18px;
+            color: var(--color-ink);
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .results-count {
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: var(--color-muted);
+        }
+
+        /* ===== Listing Grid ===== */
+        .listing-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .card {
+            background: var(--color-surface);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid transparent;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-3px);
+            border-color: var(--color-hairline);
+        }
+
+        .card-photo {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: #e8ece2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #bbb;
+            font-size: 2.5rem;
+            position: relative;
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        }
+
+        .card-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        }
+
+        .card-category-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: var(--color-primary);
+            color: var(--color-on-primary);
+            font-size: 0.72rem;
+            padding: 5px 12px;
+            border-radius: var(--radius-full);
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+
+        .card-verified-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(255,255,255,0.92);
+            color: var(--color-primary);
+            font-size: 0.68rem;
+            padding: 4px 10px;
+            border-radius: var(--radius-full);
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+        }
+
+        .card-body {
+            padding: 18px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .card-name {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--color-ink);
+            line-height: 1.35;
+            letter-spacing: 0.01em;
+        }
+
+        .card-stars {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: var(--color-star);
+            font-size: 0.92rem;
+            letter-spacing: 1px;
+        }
+
+        .card-stars .rating-num {
+            color: var(--color-muted);
+            font-size: 0.8rem;
+            margin-left: 4px;
+            font-weight: 500;
+        }
+
+        .card-address {
+            font-size: 13px;
+            font-weight: 400;
+            color: var(--color-muted);
+            display: flex;
+            align-items: flex-start;
+            gap: 4px;
+            line-height: 1.45;
+        }
+
+        .card-hours {
+            font-size: 13px;
+            font-weight: 400;
+            color: var(--color-muted);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .card-footer {
+            padding: 14px 18px;
+            border-top: 1px solid var(--color-hairline);
+            display: flex;
+            gap: 8px;
+        }
+
+        .card-footer .btn {
+            flex: 1;
+            justify-content: center;
+            font-size: 0.82rem;
+            padding: 9px 12px;
+            font-weight: 500;
+        }
+
+        /* ===== Map Section ===== */
+        .map-section {
+            background: var(--color-surface);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 32px;
+            border: 1px solid var(--color-hairline);
+        }
+
+        .map-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--color-hairline);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .map-header h3 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--color-ink);
+        }
+
+        .map-iframe-wrapper {
+            width: 100%;
+            height: 400px;
+            background: #e8ece2;
+            position: relative;
+        }
+
+        .map-iframe-wrapper iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .map-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: var(--color-muted);
+            gap: 8px;
+        }
+
+        .map-address-list {
+            padding: 18px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .map-address-item {
+            font-size: 13px;
+            color: var(--color-ink-secondary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .map-address-item .pin { font-size: 1rem; }
+
+        .map-direction-btn {
+            font-size: 0.82rem;
+            padding: 7px 16px;
+            border-radius: var(--radius-full);
+            border: 1.5px solid var(--color-primary);
+            background: transparent;
+            color: var(--color-primary);
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 500;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+        .map-direction-btn:hover {
+            background: var(--color-surface-alt);
+            border-color: var(--color-primary-light);
+        }
+
+        /* ===== Modal ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .modal {
+            background: var(--color-surface);
+            border-radius: var(--radius-xl);
+            width: 100%;
+            max-width: 640px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow-lg);
+            animation: slideUp 0.3s ease;
+        }
+
+        .modal-header {
+            padding: 22px 28px;
+            border-bottom: 1px solid var(--color-hairline);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            background: var(--color-surface);
+            z-index: 10;
+            border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+        }
+
+        .modal-header h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--color-ink);
+        }
+
+        .modal-close {
+            width: 38px; height: 38px;
+            border: none;
+            background: var(--color-surface-alt);
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            color: var(--color-ink-secondary);
+        }
+
+        .modal-close:hover { background: var(--color-hairline); color: var(--color-ink); }
+
+        .modal-body { padding: 28px; }
+
+        /* ===== Form ===== */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--color-ink);
+            letter-spacing: 0.01em;
+        }
+
+        .form-label .required { color: var(--color-danger); margin-left: 2px; }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 11px 15px;
+            border: 1.5px solid var(--color-hairline);
+            border-radius: var(--radius-sm);
+            font-size: 0.92rem;
+            font-family: inherit;
+            transition: var(--transition);
+            background: var(--color-surface);
+            color: var(--color-ink);
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 4px rgba(45, 80, 22, 0.08);
+            background: #fafdf7;
+        }
+
+        .form-textarea { resize: vertical; min-height: 80px; }
+
+        .form-input.error, .form-select.error, .form-textarea.error {
+            border-color: var(--color-danger);
+            box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.08);
+        }
+
+        .form-error-msg {
+            font-size: 0.78rem;
+            color: var(--color-danger);
+            margin-top: 4px;
+            display: none;
+            font-weight: 500;
+        }
+
+        .form-error-msg.visible { display: block; }
+
+        .form-photo-upload {
+            border: 2px dashed var(--color-border);
+            border-radius: var(--radius-md);
+            padding: 36px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            background: var(--color-surface-alt);
+        }
+
+        .form-photo-upload:hover { border-color: var(--color-primary-light); background: #eef2e8; }
+
+        .form-photo-upload.has-photo { border-style: solid; padding: 10px; border-color: var(--color-hairline); }
+
+        .form-photo-upload input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .photo-preview {
+            width: 100%;
+            max-height: 220px;
+            object-fit: cover;
+            border-radius: var(--radius-sm);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        /* Two-column form on desktop for registration modal */
+        @media (min-width: 769px) {
+            .modal-body .form-row-two-col {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 16px;
+            }
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
+            padding-top: 24px;
+            border-top: 1px solid var(--color-hairline);
+        }
+
+        /* ===== Detail Modal ===== */
+        .detail-photo {
+            width: 100%;
+            height: 260px;
+            object-fit: cover;
+            background: #e8ece2;
+            display: block;
+        }
+
+        .detail-body {
+            padding: 24px 28px;
+        }
+
+        .detail-body .detail-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--color-ink);
+            letter-spacing: 0.01em;
+        }
+
+        .detail-body .detail-category {
+            display: inline-block;
+            background: var(--color-surface-alt);
+            color: var(--color-primary);
+            font-size: 0.78rem;
+            padding: 4px 12px;
+            border-radius: var(--radius-full);
+            margin-bottom: 14px;
+            font-weight: 600;
+        }
+
+        .detail-body .detail-verified {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #e8f5e0;
+            color: var(--color-primary);
+            font-size: 0.75rem;
+            padding: 4px 12px;
+            border-radius: var(--radius-full);
+            font-weight: 600;
+            margin-left: 6px;
+        }
+
+        .detail-body .detail-stars {
+            color: var(--color-star);
+            margin-bottom: 12px;
+            font-size: 1.05rem;
+            letter-spacing: 1px;
+        }
+
+        .detail-body .detail-info {
+            margin: 8px 0;
+            font-size: 0.92rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            color: var(--color-ink-secondary);
+            line-height: 1.5;
+        }
+
+        .detail-body .detail-description {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid var(--color-hairline);
+            line-height: 1.75;
+            color: var(--color-ink-secondary);
+            font-size: 0.92rem;
+        }
+
+        .detail-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+            flex-wrap: wrap;
+        }
+
+        .detail-actions .btn { flex: 1; min-width: 100px; }
+
+        /* ===== Toast ===== */
+        .toast {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--color-ink);
+            color: #fff;
+            padding: 13px 28px;
+            border-radius: var(--radius-full);
+            font-size: 0.9rem;
+            font-weight: 500;
+            z-index: 300;
+            animation: slideUp 0.3s ease, fadeOut 0.3s ease 2.8s forwards;
+            box-shadow: var(--shadow-lg);
+            letter-spacing: 0.01em;
+        }
+
+        .toast.success { background: var(--color-success); }
+        .toast.error { background: var(--color-danger); }
+
+        /* ===== Empty State ===== */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--color-muted);
+        }
+
+        .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+        .empty-state h3 { font-size: 1.1rem; color: var(--color-ink-secondary); margin-bottom: 4px; font-weight: 600; }
+        .empty-state p { font-size: 0.9rem; }
+
+        /* ===== Footer ===== */
+        .footer {
+            background: #1c3310;
+            color: rgba(255,255,255,0.65);
+            text-align: center;
+            padding: 28px;
+            font-size: 0.85rem;
+            letter-spacing: 0.02em;
+        }
+
+        .footer a { color: rgba(255,255,255,0.9); text-decoration: none; }
+        .footer a:hover { color: #fff; }
+
+        /* ===== Animations ===== */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 1024px) {
+            .listing-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-inner {
+                padding: 12px 16px;
+                gap: 10px;
+            }
+
+            .header-logo { font-size: 1.1rem; }
+            .header-logo .icon { width: 32px; height: 32px; font-size: 1.1rem; }
+
+            .header-search { order: 3; min-width: 100%; max-width: 100%; }
+
+            .filter-bar { top: 112px; padding: 10px 16px; }
+
+            .listing-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .card-footer { flex-direction: column; }
+
+            .map-iframe-wrapper { height: 250px; }
+
+            .modal { max-width: 100%; margin: 10px; max-height: 95vh; border-radius: var(--radius-lg); }
+            .modal-body { padding: 18px; }
+            .form-actions { flex-direction: column; }
+            .detail-actions { flex-direction: column; }
+            .map-address-list { flex-direction: column; align-items: flex-start; gap: 8px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== HEADER ===== -->
+    <header class="header">
+        <div class="header-inner">
+            <div class="header-logo" onclick="showListView()">
+                <div class="icon">🏪</div>
+                <span>店家登錄平台</span>
+            </div>
+            <div class="header-search">
+                <span class="search-icon">🔍</span>
+                <input type="text" id="searchInput" placeholder="搜尋店家名稱、地址..." oninput="renderListings()">
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="openAddForm()">+ 新增店家</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== FILTER BAR ===== -->
+    <div class="filter-bar" id="filterBar">
+        <div class="filter-inner" id="filterChips"></div>
+    </div>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <div class="main-container">
+        <div class="section-title" id="resultsTitle">
+            所有店家 <span class="results-count" id="resultsCount"></span>
+        </div>
+        <div class="listing-grid" id="listingGrid"></div>
+    </div>
+
+    <!-- ===== MAP SECTION ===== -->
+    <div class="main-container">
+        <div class="map-section">
+            <div class="map-header">
+                <h3>📍 地圖總覽</h3>
+                <span style="font-size:0.82rem;color:var(--color-muted);font-weight:500;" id="mapLocationCount"></span>
+            </div>
+            <div class="map-iframe-wrapper" id="mapWrapper">
+                <div class="map-placeholder">
+                    <span style="font-size:2rem;">🗺️</span>
+                    <span>載入地圖中...</span>
+                </div>
+            </div>
+            <div class="map-address-list" id="mapAddressList">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer">
+        <p>店家登錄平台 — 本地商家曝光與探索</p>
+        <p style="margin-top:4px;">Powered by <a href="#">Neuxa</a></p>
+    </footer>
+
+    <!-- ===== ADD/EDIT MODAL ===== -->
+    <div class="modal-overlay" id="formModal" style="display:none;" onclick="closeModalOutside(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2 id="formModalTitle">新增店家</h2>
+                <button class="modal-close" onclick="closeFormModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="storeForm" onsubmit="handleFormSubmit(event)" novalidate>
+                    <input type="hidden" id="formEditId" value="">
+
+                    <!-- Two-column layout on desktop -->
+                    <div class="form-row form-row-two-col">
+                        <div class="form-group">
+                            <label class="form-label">店家名稱 <span class="required">*</span></label>
+                            <input type="text" class="form-input" id="formName" placeholder="輸入店家名稱" required maxlength="100">
+                            <div class="form-error-msg" id="errName">請輸入店家名稱</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">分類 <span class="required">*</span></label>
+                            <select class="form-select" id="formCategory" required>
+                                <option value="">請選擇分類</option>
+                            </select>
+                            <div class="form-error-msg" id="errCategory">請選擇分類</div>
+                        </div>
+                    </div>
+
+                    <div class="form-row form-row-two-col">
+                        <div class="form-group">
+                            <label class="form-label">電話 <span class="required">*</span></label>
+                            <input type="tel" class="form-input" id="formPhone" placeholder="02-1234-5678 或 0912-345-678" required>
+                            <div class="form-error-msg" id="errPhone">請輸入有效電話號碼</div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">營業時間</label>
+                            <input type="text" class="form-input" id="formHours" placeholder="例：週一至週五 09:00-21:00">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">地址 <span class="required">*</span></label>
+                        <input type="text" class="form-input" id="formAddress" placeholder="輸入完整地址" required>
+                        <div class="form-error-msg" id="errAddress">請輸入地址</div>
+                    </div>
+
+                    <div class="form-row form-row-two-col">
+                        <div class="form-group">
+                            <label class="form-label">評分 (1-5)</label>
+                            <select class="form-select" id="formRating">
+                                <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+                                <option value="4">⭐⭐⭐⭐ (4)</option>
+                                <option value="3">⭐⭐⭐ (3)</option>
+                                <option value="2">⭐⭐ (2)</option>
+                                <option value="1">⭐ (1)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">店家描述</label>
+                        <textarea class="form-textarea" id="formDescription" placeholder="介紹你的店家..." maxlength="500"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">店家照片</label>
+                        <div class="form-photo-upload" id="photoUpload" onclick="document.getElementById('formPhoto').click()">
+                            <input type="file" id="formPhoto" accept="image/*" onchange="handlePhotoPreview(event)">
+                            <div id="photoUploadPrompt">📷 點擊上傳照片 (JPG/PNG, 最大 2MB)</div>
+                            <img id="photoPreview" class="photo-preview" style="display:none;" alt="預覽">
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-success btn-block" id="formSubmitBtn">
+                            ✅ 送出登錄
+                        </button>
+                        <button type="button" class="btn btn-outline btn-block" style="color:var(--color-ink);border-color:var(--color-border);" onclick="closeFormModal()">
+                            取消
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== DETAIL MODAL ===== -->
+    <div class="modal-overlay" id="detailModal" style="display:none;" onclick="closeModalOutside(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2>店家詳情</h2>
+                <button class="modal-close" onclick="closeDetailModal()">✕</button>
+            </div>
+            <img id="detailPhoto" class="detail-photo" src="" alt="" style="background:#e8ece2;">
+            <div class="detail-body">
+                <div class="detail-name" id="detailName"></div>
+                <div>
+                    <span class="detail-category" id="detailCategory"></span>
+                    <span class="detail-verified" id="detailVerified" style="display:none;">✅ 已認證</span>
+                </div>
+                <div class="detail-stars" id="detailStars"></div>
+                <div class="detail-info">📍 <span id="detailAddress"></span></div>
+                <div class="detail-info">📞 <span id="detailPhone"></span></div>
+                <div class="detail-info">🕐 <span id="detailHours"></span></div>
+                <div class="detail-description" id="detailDescription"></div>
+                <div class="detail-actions" id="detailActions">
+                    <a id="detailPhoneLink" class="btn btn-accent" href="#">📞 撥打電話</a>
+                    <a id="detailDirectionLink" class="btn btn-card-outline" href="#" target="_blank">🗺️ 導航前往</a>
+                    <button class="btn btn-danger" id="detailDeleteBtn" onclick="deleteStore()">🗑️ 刪除</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== TOAST ===== -->
+    <div id="toast" class="toast" style="display:none;"></div>
+
+    <script>
+        /* ===== CONFIGURATION ===== */
+        const CATEGORIES = ['餐廳', '咖啡廳', '零售商店', '美容美髮', '醫療診所', '教育學習', '生活服務', '運動健身', '其他'];
+
+        const DEMO_STORES = [
+            {
+                id: 'demo-1',
+                name: '森林咖啡館',
+                category: '咖啡廳',
+                phone: '02-2777-1234',
+                address: '台北市大安區忠孝東路四段100號',
+                hours: '週一至週日 08:00-22:00',
+                description: '隱藏在都市中的秘境咖啡館，提供手沖單品咖啡與自製甜點。使用公平貿易咖啡豆，環境舒適安靜，適合工作與聚會。',
+                rating: 5,
+                photo: '',
+                verified: false,
+                createdAt: Date.now()
+            },
+            {
+                id: 'demo-2',
+                name: '綠意小館',
+                category: '餐廳',
+                phone: '02-2888-5678',
+                address: '台北市士林區天母東路50號',
+                hours: '週二至週日 11:30-21:00 (週一公休)',
+                description: '以在地有機食材為主的創意料理餐廳，每季更換菜單，提供從產地到餐桌的新鮮體驗。',
+                rating: 4,
+                photo: '',
+                verified: false,
+                createdAt: Date.now() - 86400000
+            },
+            {
+                id: 'demo-3',
+                name: '日光髮藝沙龍',
+                category: '美容美髮',
+                phone: '02-2525-9999',
+                address: '台北市中山區南京東路三段20號',
+                hours: '週一至週六 10:00-20:00',
+                description: '專業髮型設計與頭皮護理，使用日本進口有機產品，提供一對一諮詢服務。',
+                rating: 4,
+                photo: '',
+                verified: false,
+                createdAt: Date.now() - 172800000
+            },
+            {
+                id: 'demo-4',
+                name: '安心牙醫診所',
+                category: '醫療診所',
+                phone: '02-2700-1122',
+                address: '台北市信義區松高路88號',
+                hours: '週一至週五 09:30-18:00 / 週六 09:30-12:00',
+                description: '全方位牙科診療服務，包含一般牙科、植牙、矯正、兒童牙科。先進設備、舒適環境。',
+                rating: 5,
+                photo: '',
+                verified: false,
+                createdAt: Date.now() - 259200000
+            },
+            {
+                id: 'demo-5',
+                name: '城市瑜伽工作室',
+                category: '運動健身',
+                phone: '0912-345-678',
+                address: '台北市中正區羅斯福路三段200號',
+                hours: '週一至週日 07:00-21:00',
+                description: '提供各式瑜伽課程：哈達、流動、陰瑜伽、空中瑜伽。小班制教學，初學者友善。',
+                rating: 4,
+                photo: '',
+                verified: false,
+                createdAt: Date.now() - 345600000
+            },
+            {
+                id: 'demo-6',
+                name: '文具共和國',
+                category: '零售商店',
+                phone: '02-2366-7788',
+                address: '台北市大同區民生西路150號',
+                hours: '週一至週日 10:00-22:00',
+                description: '進口文具、設計雜貨、手帳用品專賣店。精選日韓歐美品牌，文具控的天堂。',
+                rating: 3,
+                photo: '',
+                verified: false,
+                createdAt: Date.now() - 432000000
+            }
+        ];
+
+        let currentDetailId = null;
+
+        /* ===== DATA LAYER ===== */
+        function getStores() {
+            const raw = localStorage.getItem('neuxa_stores');
+            if (raw) {
+                try { return JSON.parse(raw); } catch (e) { /* fall through */ }
+            }
+            // Initialize with demo data
+            saveStores(DEMO_STORES);
+            return DEMO_STORES;
+        }
+
+        function saveStores(stores) {
+            localStorage.setItem('neuxa_stores', JSON.stringify(stores));
+        }
+
+        /* ===== INIT ===== */
+        function init() {
+            populateCategoryFilter();
+            populateFormCategories();
+            renderListings();
+            updateMap();
+        }
+
+        function populateCategoryFilter() {
+            const container = document.getElementById('filterChips');
+            const stores = getStores();
+            const counts = {};
+            stores.forEach(s => { counts[s.category] = (counts[s.category] || 0) + 1; });
+
+            let html = `<button class="filter-chip active" data-category="all" onclick="setFilter('all', this)">全部<span class="count">${stores.length}</span></button>`;
+            CATEGORIES.forEach(cat => {
+                const count = counts[cat] || 0;
+                html += `<button class="filter-chip" data-category="${cat}" onclick="setFilter('${cat}', this)">${cat}<span class="count">${count}</span></button>`;
+            });
+            container.innerHTML = html;
+        }
+
+        function populateFormCategories() {
+            const select = document.getElementById('formCategory');
+            select.innerHTML = '<option value="">請選擇分類</option>' +
+                CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('');
+        }
+
+        /* ===== FILTER & SEARCH ===== */
+        let activeFilter = 'all';
+
+        function setFilter(category, el) {
+            activeFilter = category;
+            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+            if (el) el.classList.add('active');
+            renderListings();
+        }
+
+        function getFilteredStores() {
+            const stores = getStores();
+            const searchTerm = document.getElementById('searchInput').value.trim().toLowerCase();
+
+            return stores.filter(s => {
+                const matchCategory = activeFilter === 'all' || s.category === activeFilter;
+                const matchSearch = !searchTerm ||
+                    s.name.toLowerCase().includes(searchTerm) ||
+                    s.address.toLowerCase().includes(searchTerm) ||
+                    s.category.toLowerCase().includes(searchTerm) ||
+                    (s.description && s.description.toLowerCase().includes(searchTerm));
+                return matchCategory && matchSearch;
+            });
+        }
+
+        /* ===== RENDER ===== */
+        function renderListings() {
+            const filtered = getFilteredStores();
+            const grid = document.getElementById('listingGrid');
+            const countEl = document.getElementById('resultsCount');
+            const titleEl = document.getElementById('resultsTitle');
+
+            countEl.textContent = `(${filtered.length} 間店家)`;
+            if (activeFilter !== 'all') {
+                titleEl.innerHTML = `${activeFilter} <span class="results-count" id="resultsCount">(${filtered.length} 間店家)</span>`;
+            } else {
+                titleEl.innerHTML = `所有店家 <span class="results-count" id="resultsCount">(${filtered.length} 間店家)</span>`;
+            }
+            // Re-bind countEl after innerHTML change
+            document.getElementById('resultsCount').textContent = `(${filtered.length} 間店家)`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column:1/-1;">
+                        <div class="icon">🔍</div>
+                        <h3>找不到符合條件的店家</h3>
+                        <p>試試其他搜尋關鍵字或分類</p>
+                    </div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(s => renderCard(s)).join('');
+        }
+
+        function renderCard(store) {
+            const starsHtml = renderStars(store.rating);
+            const photoHtml = store.photo
+                ? `<img src="${store.photo}" alt="${escHtml(store.name)}" loading="lazy">`
+                : `<span style="font-size:2.5rem;">🏪</span>`;
+            const verifiedBadge = store.verified
+                ? `<span class="card-verified-badge">✅ 已認證</span>`
+                : '';
+
+            return `
+                <div class="card" onclick="openDetail('${store.id}')">
+                    <div class="card-photo">
+                        ${photoHtml}
+                        <span class="card-category-badge">${escHtml(store.category)}</span>
+                        ${verifiedBadge}
+                    </div>
+                    <div class="card-body">
+                        <div class="card-name">${escHtml(store.name)}</div>
+                        <div class="card-stars">
+                            ${starsHtml}
+                            <span class="rating-num">${store.rating}/5</span>
+                        </div>
+                        <div class="card-address">📍 ${escHtml(store.address)}</div>
+                        ${store.hours ? `<div class="card-hours">🕐 ${escHtml(store.hours)}</div>` : ''}
+                    </div>
+                    <div class="card-footer">
+                        <a class="btn btn-accent btn-sm" href="tel:${escHtml(store.phone)}" onclick="event.stopPropagation()">📞 致電</a>
+                        <a class="btn btn-card-outline btn-sm" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(store.address)}" target="_blank" onclick="event.stopPropagation()">🗺️ 導航</a>
+                    </div>
+                </div>`;
+        }
+
+        function renderStars(rating) {
+            let html = '';
+            for (let i = 1; i <= 5; i++) {
+                html += i <= rating ? '★' : '☆';
+            }
+            return html;
+        }
+
+        function escHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        /* ===== MAP ===== */
+        function updateMap() {
+            const stores = getStores();
+            const mapWrapper = document.getElementById('mapWrapper');
+            const countEl = document.getElementById('mapLocationCount');
+            const addressList = document.getElementById('mapAddressList');
+            countEl.textContent = `${stores.length} 個地點`;
+
+            // Build address list
+            const storesWithAddress = stores.filter(s => s.address);
+            if (storesWithAddress.length > 0) {
+                addressList.innerHTML = storesWithAddress.slice(0, 5).map(s => `
+                    <span class="map-address-item">
+                        <span class="pin">📍</span> ${escHtml(s.name)}：${escHtml(s.address)}
+                        <a class="map-direction-btn" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.address)}" target="_blank">🗺️ 導航</a>
+                    </span>
+                `).join('');
+                if (storesWithAddress.length > 5) {
+                    addressList.innerHTML += `<span class="map-address-item" style="color:var(--color-muted);">…還有 ${storesWithAddress.length - 5} 間</span>`;
+                }
+            } else {
+                addressList.innerHTML = '<span class="map-address-item" style="color:var(--color-muted);">尚無店家地址</span>';
+            }
+
+            // Try to center on first store with address, or default to Taipei
+            let centerStore = stores.find(s => s.address) || null;
+
+            if (centerStore && centerStore.address) {
+                const encoded = encodeURIComponent(centerStore.address + ' Taiwan');
+                mapWrapper.innerHTML = `<iframe
+                    src="https://www.google.com/maps?q=${encoded}&output=embed"
+                    allowfullscreen
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade">
+                </iframe>`;
+            } else {
+                mapWrapper.innerHTML = `
+                    <div class="map-placeholder">
+                        <span style="font-size:2rem;">🗺️</span>
+                        <span>尚無店家資料</span>
+                    </div>`;
+            }
+        }
+
+        /* ===== FORM HANDLING ===== */
+        function openAddForm() {
+            document.getElementById('formModalTitle').textContent = '新增店家';
+            document.getElementById('formEditId').value = '';
+            document.getElementById('formSubmitBtn').textContent = '✅ 送出登錄';
+            resetForm();
+            document.getElementById('formModal').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function openEditForm(store) {
+            document.getElementById('formModalTitle').textContent = '編輯店家';
+            document.getElementById('formEditId').value = store.id;
+            document.getElementById('formSubmitBtn').textContent = '💾 更新資料';
+            document.getElementById('formName').value = store.name;
+            document.getElementById('formCategory').value = store.category;
+            document.getElementById('formPhone').value = store.phone;
+            document.getElementById('formAddress').value = store.address;
+            document.getElementById('formHours').value = store.hours || '';
+            document.getElementById('formRating').value = store.rating || 5;
+            document.getElementById('formDescription').value = store.description || '';
+            if (store.photo) {
+                document.getElementById('photoPreview').src = store.photo;
+                document.getElementById('photoPreview').style.display = 'block';
+                document.getElementById('photoUploadPrompt').style.display = 'none';
+                document.getElementById('photoUpload').classList.add('has-photo');
+            } else {
+                clearPhotoPreview();
+            }
+            clearErrors();
+            document.getElementById('formModal').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeFormModal() {
+            document.getElementById('formModal').style.display = 'none';
+            document.body.style.overflow = '';
+            resetForm();
+        }
+
+        function resetForm() {
+            document.getElementById('storeForm').reset();
+            document.getElementById('formEditId').value = '';
+            clearPhotoPreview();
+            clearErrors();
+        }
+
+        function clearErrors() {
+            document.querySelectorAll('.form-error-msg').forEach(el => el.classList.remove('visible'));
+            document.querySelectorAll('.form-input.error, .form-select.error, .form-textarea.error').forEach(el => el.classList.remove('error'));
+        }
+
+        function handlePhotoPreview(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) {
+                showToast('照片大小超過 2MB 限制', 'error');
+                event.target.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // Resize image to reduce localStorage usage
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxW = 600;
+                    const scale = Math.min(1, maxW / img.width);
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+                    document.getElementById('photoPreview').src = dataUrl;
+                    document.getElementById('photoPreview').style.display = 'block';
+                    document.getElementById('photoUploadPrompt').style.display = 'none';
+                    document.getElementById('photoUpload').classList.add('has-photo');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearPhotoPreview() {
+            document.getElementById('photoPreview').style.display = 'none';
+            document.getElementById('photoPreview').src = '';
+            document.getElementById('photoUploadPrompt').style.display = '';
+            document.getElementById('photoUpload').classList.remove('has-photo');
+            document.getElementById('formPhoto').value = '';
+        }
+
+        function validateForm() {
+            clearErrors();
+            let valid = true;
+            const name = document.getElementById('formName').value.trim();
+            const category = document.getElementById('formCategory').value;
+            const phone = document.getElementById('formPhone').value.trim();
+            const address = document.getElementById('formAddress').value.trim();
+
+            if (!name) {
+                showError('errName', 'formName');
+                valid = false;
+            }
+            if (!category) {
+                showError('errCategory', 'formCategory');
+                valid = false;
+            }
+            if (!phone || !/^[\d\-() +.]+$/.test(phone) || phone.replace(/[\s\-()+.]+/g, '').length < 7) {
+                showError('errPhone', 'formPhone');
+                valid = false;
+            }
+            if (!address) {
+                showError('errAddress', 'formAddress');
+                valid = false;
+            }
+
+            return valid;
+        }
+
+        function showError(errId, inputId) {
+            document.getElementById(errId).classList.add('visible');
+            document.getElementById(inputId).classList.add('error');
+        }
+
+        function handleFormSubmit(event) {
+            event.preventDefault();
+            if (!validateForm()) return;
+
+            const editId = document.getElementById('formEditId').value;
+            const stores = getStores();
+            const photoData = document.getElementById('photoPreview').style.display !== 'none'
+                ? document.getElementById('photoPreview').src
+                : '';
+
+            const storeData = {
+                id: editId || 'store-' + Date.now(),
+                name: document.getElementById('formName').value.trim(),
+                category: document.getElementById('formCategory').value,
+                phone: document.getElementById('formPhone').value.trim(),
+                address: document.getElementById('formAddress').value.trim(),
+                hours: document.getElementById('formHours').value.trim(),
+                rating: parseInt(document.getElementById('formRating').value),
+                description: document.getElementById('formDescription').value.trim(),
+                photo: photoData,
+                verified: editId ? (stores.find(s => s.id === editId)?.verified ?? false) : true,
+                createdAt: Date.now()
+            };
+
+            if (editId) {
+                const idx = stores.findIndex(s => s.id === editId);
+                if (idx !== -1) {
+                    storeData.createdAt = stores[idx].createdAt;
+                    stores[idx] = storeData;
+                    showToast('店家資料已更新！', 'success');
+                }
+            } else {
+                stores.unshift(storeData);
+                showToast('店家登錄成功！', 'success');
+            }
+
+            saveStores(stores);
+            closeFormModal();
+            populateCategoryFilter();
+            renderListings();
+            updateMap();
+        }
+
+        /* ===== DETAIL MODAL ===== */
+        function openDetail(storeId) {
+            const stores = getStores();
+            const store = stores.find(s => s.id === storeId);
+            if (!store) return;
+
+            currentDetailId = storeId;
+
+            document.getElementById('detailPhoto').src = store.photo || '';
+            document.getElementById('detailPhoto').style.display = store.photo ? '' : 'none';
+            document.getElementById('detailName').textContent = store.name;
+            document.getElementById('detailCategory').textContent = store.category;
+            document.getElementById('detailStars').textContent = renderStars(store.rating) + ` ${store.rating}/5`;
+            document.getElementById('detailAddress').textContent = store.address;
+            document.getElementById('detailPhone').textContent = store.phone;
+            document.getElementById('detailHours').textContent = store.hours || '未提供';
+            document.getElementById('detailDescription').textContent = store.description || '尚無描述';
+
+            // Verified badge
+            const verifiedEl = document.getElementById('detailVerified');
+            if (store.verified) {
+                verifiedEl.style.display = 'inline-flex';
+            } else {
+                verifiedEl.style.display = 'none';
+            }
+
+            document.getElementById('detailPhoneLink').href = `tel:${store.phone}`;
+            document.getElementById('detailDirectionLink').href = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(store.address)}`;
+
+            document.getElementById('detailModal').style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+
+            // Add edit ability
+            const detailActions = document.getElementById('detailActions');
+            if (!document.getElementById('detailEditBtn')) {
+                const editBtn = document.createElement('button');
+                editBtn.id = 'detailEditBtn';
+                editBtn.className = 'btn btn-card-outline';
+                editBtn.textContent = '✏️ 編輯';
+                editBtn.onclick = function() {
+                    closeDetailModal();
+                    openEditForm(store);
+                };
+                detailActions.insertBefore(editBtn, detailActions.firstChild);
+            } else {
+                document.getElementById('detailEditBtn').onclick = function() {
+                    closeDetailModal();
+                    openEditForm(store);
+                };
+            }
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detailModal').style.display = 'none';
+            document.body.style.overflow = '';
+            currentDetailId = null;
+        }
+
+        function deleteStore() {
+            if (!currentDetailId) return;
+            if (!confirm('確定要刪除此店家嗎？此操作無法復原。')) return;
+
+            const stores = getStores();
+            const filtered = stores.filter(s => s.id !== currentDetailId);
+            saveStores(filtered);
+            closeDetailModal();
+            populateCategoryFilter();
+            renderListings();
+            updateMap();
+            showToast('店家已刪除', 'error');
+        }
+
+        function closeModalOutside(event) {
+            if (event.target === event.currentTarget) {
+                if (event.currentTarget.id === 'formModal') closeFormModal();
+                if (event.currentTarget.id === 'detailModal') closeDetailModal();
+            }
+        }
+
+        /* ===== LIST VIEW NAVIGATION ===== */
+        function showListView() {
+            activeFilter = 'all';
+            document.getElementById('searchInput').value = '';
+            document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+            const allChip = document.querySelector('.filter-chip[data-category="all"]');
+            if (allChip) allChip.classList.add('active');
+            renderListings();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* ===== TOAST ===== */
+        function showToast(msg, type) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.className = `toast ${type || ''}`;
+            toast.style.display = 'block';
+            // Restart animation
+            toast.style.animation = 'none';
+            toast.offsetHeight; // trigger reflow
+            toast.style.animation = '';
+            setTimeout(() => { toast.style.display = 'none'; }, 2800);
+        }
+
+        /* ===== KEYBOARD ===== */
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                if (document.getElementById('detailModal').style.display === 'flex') {
+                    closeDetailModal();
+                } else if (document.getElementById('formModal').style.display === 'flex') {
+                    closeFormModal();
+                }
+            }
+        });
+
+        /* ===== START ===== */
+        init();
+    </script>
+
+</body>
+</html>
